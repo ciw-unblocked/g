@@ -1,84 +1,129 @@
 
-(() => {
-    "use strict";
-
-    const noop = () => {};
-    const resolved = value => Promise.resolve(value);
-    const rejected = () => Promise.reject(new Error("Poki services unavailable"));
-
-    window.PokiSDK = {
-        init: () => resolved(true),
-        initWithVideoHB: () => resolved(true),
-
-        commercialBreak: () => resolved(true),
-        rewardedBreak: () => resolved(false),
-
-        displayAd: (container, onStart, onEnd, onComplete) => {
-            if (typeof onStart === "function") onStart();
-            if (typeof onEnd === "function") onEnd();
-            if (typeof onComplete === "function") onComplete(true);
-        },
-        destroyAd: noop,
-
-        getLeaderboard: () => resolved(null),
-        shareableURL: () => rejected(),
-
-        getURLParam: name => {
-            const params = new URLSearchParams(location.search);
-            return params.get("gd" + name) || params.get(name) || "";
-        },
-
-        getLanguage: () =>
-            (navigator.language || "en").toLowerCase().split("-")[0],
-
-        getDeviceInfo: () => ({
-            category: /tablet|ipad/i.test(navigator.userAgent)
-                ? "tablet"
-                : /mobile|android|iphone/i.test(navigator.userAgent)
-                    ? "mobile"
-                    : "desktop"
-        }),
-
-        isAdBlocked: () => false,
-
-        getUser: () => resolved(null),
-        getToken: () => resolved(null),
-        login: () => resolved(null),
-
-        generateScreenshot: () => resolved(null),
-        getLeaderboardTop: () => resolved([]),
-        getLeaderboardMe: () => resolved(null),
-
-        captureError: noop,
-        customEvent: noop,
-        gameInteractive: noop,
-        gameLoadingFinished: noop,
-        gameLoadingProgress: noop,
-        gameLoadingStart: noop,
-        gameplayStart: noop,
-        gameplayStop: noop,
-        happyTime: noop,
-        logError: noop,
-        muteAd: noop,
-        roundEnd: noop,
-        roundStart: noop,
-        sendHighscore: noop,
-        setDebug: noop,
-        setDebugTouchOverlayController: noop,
-        setLogging: noop,
-        setPlayerAge: noop,
-        setPlaytestCanvas: noop,
-        enableEventTracking: noop,
-        openExternalLink: noop,
-        updateGameAndReload: noop,
-        playtestSetCanvas: noop,
-        playtestCaptureHtmlOnce: noop,
-        playtestCaptureHtmlForce: noop,
-        playtestCaptureHtmlOn: noop,
-        playtestCaptureHtmlOff: noop,
-        movePill: noop,
-        showLeaderboard: noop,
-
-        measure: noop
+PokiSDK = function() {
+    // ***** INIT *****
+    this.init = function() {
+        return Promise.resolve(true);
     };
-})();
+
+    this.initWithVideoHB = function() {
+        return Promise.resolve(true);
+    };
+
+    // ***** URL / DEVICE *****
+    this.getURLParam = function(name) {
+        return "";
+    };
+
+    this.getLanguage = function() {
+        return (navigator.language || "en").split("-")[0].toLowerCase();
+    };
+
+    this.getDeviceInfo = function() {
+        return { category: "desktop" };
+    };
+
+    this.isAdBlocked = function() {
+        return false;
+    };
+
+    // ***** LOADING *****
+    this.gameLoadingStart = function() {};
+    this.gameLoadingProgress = function(progress) {};
+    this.gameLoadingFinished = function() {};
+    this.gameInteractive = function() {};
+
+    // ***** GAME CONTROL *****
+    this.gameplayStart = function() {};
+    this.gameplayStop = function() {};
+    this.happyTime = function(scale) {};
+
+    // ***** ADS *****
+    this.commercialBreak = function() {
+        return Promise.resolve(true);
+    };
+
+    this.rewardedBreak = function() {
+        return Promise.resolve(false);
+    };
+
+    this.displayAd = function(container, onStart, onEnd, onComplete) {
+        if (typeof onComplete === "function") onComplete(true);
+        if (typeof onEnd === "function") onEnd();
+    };
+
+    this.destroyAd = function() {};
+    this.muteAd = function() {};
+
+    // ***** ANALYTICS *****
+    this.measure = function(category, action, label, data) {};
+    this.captureError = function(error) {};
+    this.customEvent = function() {};
+    this.logError = function() {};
+    this.enableEventTracking = function() {};
+
+    // ***** PLAYER *****
+    this.getUser = function() {
+        return Promise.resolve(null);
+    };
+
+    this.getToken = function() {
+        return Promise.resolve(null);
+    };
+
+    this.login = function() {
+        return Promise.resolve(null);
+    };
+
+    this.setPlayerAge = function(age) {};
+
+    // ***** LEADERBOARDS *****
+    this.getLeaderboard = function() {
+        return Promise.resolve(null);
+    };
+
+    this.getLeaderboardTop = function() {
+        return Promise.resolve([]);
+    };
+
+    this.getLeaderboardMe = function() {
+        return Promise.resolve(null);
+    };
+
+    this.showLeaderboard = function() {};
+
+    this.sendHighscore = function() {};
+
+    // ***** SCREENSHOT / SHARING *****
+    this.generateScreenshot = function() {
+        return Promise.resolve(null);
+    };
+
+    this.shareableURL = function() {
+        return Promise.reject(new Error("Poki unavailable"));
+    };
+
+    // ***** DEBUG *****
+    this.setDebug = function() {};
+    this.setDebugTouchOverlayController = function() {};
+    this.setLogging = function() {};
+
+    // ***** PLAYTEST *****
+    this.setPlaytestCanvas = function() {};
+    this.playtestSetCanvas = function() {};
+    this.playtestCaptureHtmlOnce = function() {};
+    this.playtestCaptureHtmlForce = function() {};
+    this.playtestCaptureHtmlOn = function() {};
+    this.playtestCaptureHtmlOff = function() {};
+
+    // ***** OTHER *****
+    this.roundStart = function() {};
+    this.roundEnd = function() {};
+    this.openExternalLink = function(url) {
+        if (url) window.open(url, "_blank", "noopener");
+    };
+    this.updateGameAndReload = function() {};
+    this.movePill = function() {};
+};
+
+PokiSDK = new PokiSDK();
+window.PokiSDK = PokiSDK;
