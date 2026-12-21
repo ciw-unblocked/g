@@ -1,175 +1,84 @@
-document.xURL= "https://poki.com/";
 
-if (typeof consoleLog== 'undefined') {
-  consoleLog= console.log;
-}
+(() => {
+    "use strict";
 
-var originalEval= eval;
-eval= function() {  
-  // consoleLog("--fx--eval--", arguments[0]);  
-  // debugger;  
-  arguments[0]= arguments[0].replace("aHR0cHM6Ly9wb2tpLmNvbS9zaXRlbG9jaw==", "I3ViZzIzNQ==");
-  arguments[0]= arguments[0].replace("'location'", "'xlocation'");
-  arguments[0]= arguments[0].replace("] = _0x3296f7;", "]==_0x3296f7;");
-  arguments[0]= arguments[0].replace("] = window[_0xcdc9(", "]==window[_0xcdc9(");
-  
-  
-  return originalEval.apply(this, arguments);
-}
+    const noop = () => {};
+    const resolved = value => Promise.resolve(value);
+    const rejected = () => Promise.reject(new Error("Poki services unavailable"));
 
-navigator.sendBeacon= function() {
-  consoleLog("--fx--navigator.sendBeacon--", arguments);
-}
+    window.PokiSDK = {
+        init: () => resolved(true),
+        initWithVideoHB: () => resolved(true),
 
-WebSocket= function() {
-  
-}
+        commercialBreak: () => resolved(true),
+        rewardedBreak: () => resolved(false),
 
-xlocation= new Proxy(location, {
-  get: function(target, property, receiver) {
-    consoleLog("--fx--xlocation--get--property--", property);
-    let targetObj = target[property];
-    if (typeof targetObj == "function") {
-      return (...args) => target[property].apply(target, args);
-    } else {
-      if (property== "host" || property=="hostname") {
-        return "localhost";
-      }
-      if (property== "href") {
-        return "https://localhost/";
-      }
-      if (property== "origin") {
-        return "https://localhost/";
-      }
-      return targetObj;
-    }
-  },
-  set: function(target, property, receiver) {
-    consoleLog("--fx--xlocation--set--property--", property, receiver);
-    return true;
-  }
-});
+        displayAd: (container, onStart, onEnd, onComplete) => {
+            if (typeof onStart === "function") onStart();
+            if (typeof onEnd === "function") onEnd();
+            if (typeof onComplete === "function") onComplete(true);
+        },
+        destroyAd: noop,
 
-xwindow = new Proxy(window, {
-  get: function(target, property, receiver) {
-    // consoleLog("--fx--xWindow--property--", property, receiver);    
-    if (typeof target[property] == "function") {
-      return (...args) => target[property].apply(target,args);
-    } else {
-      if (property== "location") {
-        return target["xlocation"];        
-      }
-      // consoleLog("--fx--xwindow--targetObj--", targetObj);
-      return target[property];
-    }
-  }
-});
-// consoleLog(xwindow.location.href);
-// consoleLog("window.xlocation.href", window.xlocation.href);
+        getLeaderboard: () => resolved(null),
+        shareableURL: () => rejected(),
 
-PokiSDK= function() {
-  // ***** UTILS *****
-  function loadJS(FILE_URL, callback) {
-    let scriptEle = document.createElement("script");
-  
-    scriptEle.setAttribute("src", FILE_URL);
-    scriptEle.setAttribute("type", "text/javascript");
-    scriptEle.setAttribute("async", true);
-  
-    document.body.appendChild(scriptEle);
-    
-    // Success
-    scriptEle.addEventListener("load", () => {
-      consoleLog("--fx--PokiSDK--loadJS Done--");
-      callback(true);
-    });
-    
-     // Error
-    scriptEle.addEventListener("error", () => {
-      consoleLog("--fx--PokiSDK--loadJS Error--");
-      callback(false);
-    });
-  }
+        getURLParam: name => {
+            const params = new URLSearchParams(location.search);
+            return params.get("gd" + name) || params.get(name) || "";
+        },
 
-  this.getURLParam= function(name) {
-    return "";
-  }
-  
-  // ***** INIT *****
-  this.init= function() {
-    return new Promise((resolve, reject)=> {
-      resolve("InitDone");
-    });
-  }
-  
-  this.setDebug= function(debug) {
-    consoleLog("--fx--PokiSDK--setDebug--", debug);
-  }
+        getLanguage: () =>
+            (navigator.language || "en").toLowerCase().split("-")[0],
 
-  this.setDebugTouchOverlayController= function (debug) {
-    consoleLog("--fx--PokiSDK--setDebugTouchOverlayController--", debug);
-  }
-  
-  this.isAdBlocked= function() {
-    consoleLog("--fx--PokiSDK--isAdBlocked--");    
-    return false;
-  }
+        getDeviceInfo: () => ({
+            category: /tablet|ipad/i.test(navigator.userAgent)
+                ? "tablet"
+                : /mobile|android|iphone/i.test(navigator.userAgent)
+                    ? "mobile"
+                    : "desktop"
+        }),
 
-  this.happyTime= function(scale) {
-    consoleLog("--fx--PokiSDK--happyTime--", scale);    
-  }
+        isAdBlocked: () => false,
 
-  // ***** LOADING *****  
-  this.gameLoadingStart= function(){
-    consoleLog("--fx--PokiSDK--gameLoadingStart--");
-  }
-  
-  this.gameLoadingProgress= function(progress){
-    consoleLog("--fx--PokiSDK--gameLoadingProgress--", progress);
-  }
-  
-  this.gameLoadingFinished= function(){
-    consoleLog("--fx--PokiSDK--gameLoadingFinished--");
-  }
+        getUser: () => resolved(null),
+        getToken: () => resolved(null),
+        login: () => resolved(null),
 
-  // ***** GAME CONTROL *****
-  this.gameplayStart= function(){
-    consoleLog("--fx--PokiSDK--gameplayStart--");
-  }
+        generateScreenshot: () => resolved(null),
+        getLeaderboardTop: () => resolved([]),
+        getLeaderboardMe: () => resolved(null),
 
-  this.gameplayStop= function() {
-    consoleLog("--fx--PokiSDK--gameplayStop--");
-  }
+        captureError: noop,
+        customEvent: noop,
+        gameInteractive: noop,
+        gameLoadingFinished: noop,
+        gameLoadingProgress: noop,
+        gameLoadingStart: noop,
+        gameplayStart: noop,
+        gameplayStop: noop,
+        happyTime: noop,
+        logError: noop,
+        muteAd: noop,
+        roundEnd: noop,
+        roundStart: noop,
+        sendHighscore: noop,
+        setDebug: noop,
+        setDebugTouchOverlayController: noop,
+        setLogging: noop,
+        setPlayerAge: noop,
+        setPlaytestCanvas: noop,
+        enableEventTracking: noop,
+        openExternalLink: noop,
+        updateGameAndReload: noop,
+        playtestSetCanvas: noop,
+        playtestCaptureHtmlOnce: noop,
+        playtestCaptureHtmlForce: noop,
+        playtestCaptureHtmlOn: noop,
+        playtestCaptureHtmlOff: noop,
+        movePill: noop,
+        showLeaderboard: noop,
 
-  // ***** ADS CONTROL *****
-  this.commercialBreak= function(){
-    consoleLog("--fx--PokiSDK--commercialBreak--");
-    return Promise.resolve(true);
-  }
-
-  this.rewardedBreak= function() {
-   consoleLog("--fx--PokiSDK--rewardedBreak--");
-    return Promise.resolve(true);
-  }
-
-  this.displayAd= function() {
-    consoleLog("--fx--PokiSDK--displayAd--", arguments);
-  }
-
-  this.destroyAd= function() {
-    consoleLog("--fx--PokiSDK--destroyAd--", arguments);
-  }
-}
-
-PokiSDK.prototype.initWithVideoHB= function() {
-  consoleLog("--fx--PokiSDK--initWithVideoHB--");
-  return new Promise((resolve, reject)=> {
-    resolve("")
-  });
-}
-
-PokiSDK.prototype.customEvent= function() {
-  consoleLog("--fx--PokiSDK--customEvent--");
-}
-
-PokiSDK= new PokiSDK();
+        measure: noop
+    };
+})();
